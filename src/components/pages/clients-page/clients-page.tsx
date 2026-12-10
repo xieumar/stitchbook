@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { ClientDirectory } from '@/components/clients';
@@ -33,14 +33,20 @@ export function ClientsPage() {
   const hydrated = useStoresHydrated();
   const { clients, counts, total } = useClientList(query, status, listFilter);
 
-  useEffect(() => {
+  // Re-sync when the tab is opened again with new params. Adjusting state during render
+  // (instead of in an effect) avoids an extra render pass with stale values.
+  const [seenFilter, setSeenFilter] = useState(params.filter);
+  if (params.filter !== seenFilter) {
+    setSeenFilter(params.filter);
     setListFilter(parseClientListFilter(params.filter));
     if (params.filter) setStatus('active');
-  }, [params.filter]);
+  }
 
-  useEffect(() => {
+  const [seenQuery, setSeenQuery] = useState(params.query);
+  if (params.query !== seenQuery) {
+    setSeenQuery(params.query);
     if (params.query) setQuery(params.query);
-  }, [params.query]);
+  }
 
   const clearFilter = () => {
     setListFilter('all');
