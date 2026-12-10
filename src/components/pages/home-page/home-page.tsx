@@ -1,11 +1,17 @@
-import { DashboardHero, DashboardSearch, DashboardStats } from '@/components/dashboard';
+import {
+  DashboardHero,
+  DashboardSearch,
+  DashboardStats,
+  RecentClients,
+  UpdatedMeasurements,
+} from '@/components/dashboard';
 import { Screen } from '@/components/layout';
 import { Text } from '@/components/ui';
 import { useDashboard } from '@/hooks';
 
-/** The Home tab: greeting, hero card, quick search and stat tiles. More sections follow. */
+/** The Home tab: greeting, hero, quick search, stat tiles, then recent clients and measurements. */
 export function HomePage() {
-  const { greeting, hero, stats } = useDashboard();
+  const { greeting, hero, stats, recentClients, recentRecords, clientNames } = useDashboard();
 
   return (
     <Screen>
@@ -13,6 +19,8 @@ export function HomePage() {
       <DashboardHero title={hero.title} subtitle={hero.subtitle} />
       <DashboardSearch />
       <DashboardStats stats={stats} />
+      <UpdatedMeasurements records={recentRecords} clientNames={clientNames} />
+      <RecentClients clients={recentClients} />
     </Screen>
   );
 }

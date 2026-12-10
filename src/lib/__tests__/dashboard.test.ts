@@ -7,6 +7,8 @@ import {
   heroSummary,
   parseClientListFilter,
   quickSearchClients,
+  recentClients,
+  recentlyUpdatedRecords,
   type ClientListFilter,
 } from '../dashboard';
 
@@ -125,5 +127,36 @@ describe('quickSearchClients', () => {
   it('cuts the list to the limit but reports the full count', () => {
     expect(quickSearchClients(clients, 'o', 2)).toMatchObject({ total: 3 });
     expect(quickSearchClients(clients, 'o', 2).results).toHaveLength(2);
+  });
+});
+
+describe('recent lists', () => {
+  const clients = [
+    timed('a', daysAgo(5)),
+    timed('b', daysAgo(1)),
+    timed('c', daysAgo(3)),
+    timed('archived', daysAgo(0), daysAgo(0)),
+  ];
+
+  it('lists the newest active clients first, cut to the limit', () => {
+    expect(recentClients(clients).map((c) => c.id)).toEqual(['b', 'c', 'a']);
+    expect(recentClients(clients, 2).map((c) => c.id)).toEqual(['b', 'c']);
+  });
+
+  it('lists the latest changed records and skips unknown clients', () => {
+    const records = [
+      recordAt('a', daysAgo(4)),
+      recordAt('b', daysAgo(1)),
+      recordAt('ghost', daysAgo(0)),
+      recordAt('c', daysAgo(2)),
+    ];
+    expect(recentlyUpdatedRecords(records, clients).map((r) => r.clientId)).toEqual(['b', 'c', 'a']);
+    expect(recentlyUpdatedRecords(records, clients, 1)).toHaveLength(1);
+  });
+
+  it('does not reorder the arrays it is given', () => {
+    const input = [timed('x', daysAgo(9)), timed('y', daysAgo(1))];
+    recentClients(input);
+    expect(input.map((c) => c.id)).toEqual(['x', 'y']);
   });
 });

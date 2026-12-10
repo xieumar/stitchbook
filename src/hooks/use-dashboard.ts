@@ -5,6 +5,8 @@ import {
   dashboardStats,
   greeting,
   heroSummary,
+  recentClients,
+  recentlyUpdatedRecords,
   type DashboardStats,
   type HeroSummary,
 } from '@/lib';
@@ -17,6 +19,10 @@ export type DashboardData = {
   greeting: string;
   hero: HeroSummary;
   stats: DashboardStats;
+  recentClients: ClientRecord[];
+  recentRecords: MeasurementRecord[];
+  /** Client names by id, for rows that show records of many clients. */
+  clientNames: Record<string, string>;
 };
 
 /** Everything the Home screen shows, derived from the stores and never stored itself. */
@@ -32,6 +38,9 @@ export function useDashboard(): DashboardData {
       greeting: greeting({ ownerName, businessName }),
       hero: heroSummary(measured, total),
       stats: dashboardStats(clients, records),
+      recentClients: recentClients(clients),
+      recentRecords: recentlyUpdatedRecords(records, clients),
+      clientNames: Object.fromEntries(clients.map((client) => [client.id, client.name])),
     };
   }, [clients, records, ownerName, businessName]);
 }

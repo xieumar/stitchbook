@@ -137,3 +137,31 @@ export function quickSearchClients(
   const matches = sortClients(filterClients(clients, { query, status: 'active' }));
   return { results: matches.slice(0, limit), total: matches.length };
 }
+
+const RECENT_LIMIT = 5;
+
+/** The most recently added active clients, newest first. */
+export function recentClients(
+  clients: readonly ClientRecord[],
+  limit = RECENT_LIMIT,
+): ClientRecord[] {
+  return activeClients(clients)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, limit);
+}
+
+/**
+ * Records saved or edited most recently, newest change first. Records of clients that
+ * no longer exist are skipped, since there is no one to show them under.
+ */
+export function recentlyUpdatedRecords(
+  records: readonly MeasurementRecord[],
+  clients: readonly ClientRecord[],
+  limit = RECENT_LIMIT,
+): MeasurementRecord[] {
+  const known = new Set(clients.map((client) => client.id));
+  return records
+    .filter((record) => known.has(record.clientId))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    .slice(0, limit);
+}
