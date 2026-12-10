@@ -7,6 +7,7 @@ import {
   heroSummary,
   parseClientListFilter,
   quickSearchClients,
+  recentActivity,
   recentClients,
   recentlyUpdatedRecords,
   type ClientListFilter,
@@ -158,5 +159,31 @@ describe('recent lists', () => {
     const input = [timed('x', daysAgo(9)), timed('y', daysAgo(1))];
     recentClients(input);
     expect(input.map((c) => c.id)).toEqual(['x', 'y']);
+  });
+});
+
+describe('recentActivity', () => {
+  const clients = [timed('a', daysAgo(5)), timed('b', daysAgo(1))];
+  const entry = (id: string, createdAt: string, clientId?: string): ActivityEntry => ({
+    id,
+    type: 'client.updated',
+    message: id,
+    clientId,
+    createdAt,
+  });
+
+  it('lists newest first, keeps client-less entries and skips unknown clients', () => {
+    const entries = [
+      entry('old', daysAgo(4), 'a'),
+      entry('template', daysAgo(2)),
+      entry('ghost', daysAgo(0), 'gone'),
+      entry('new', daysAgo(1), 'b'),
+    ];
+    expect(recentActivity(entries, clients).map((e) => e.id)).toEqual(['new', 'template', 'old']);
+    expect(recentActivity(entries, clients, 2)).toHaveLength(2);
+  });
+
+  it('is empty for a new user', () => {
+    expect(recentActivity([], [])).toEqual([]);
   });
 });

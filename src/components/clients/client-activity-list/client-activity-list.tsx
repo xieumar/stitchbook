@@ -5,7 +5,8 @@ export type ClientActivityListProps = {
   entries: readonly ActivityEntry[];
 };
 
-function iconFor(type: ActivityType): IconName {
+/** The icon an activity row shows, by what the entry is about. */
+export function activityIcon(type: ActivityType): IconName {
   if (type.startsWith('measurement.')) return 'resize-outline';
   if (type.startsWith('stylebook.')) return 'color-palette-outline';
   if (type.startsWith('template.')) return 'document-text-outline';
@@ -33,7 +34,7 @@ export function ClientActivityList({ entries }: ClientActivityListProps) {
           key={entry.id}
           title={entry.message}
           detail={formatRelativeTime(entry.createdAt)}
-          leading={<IconBadge name={iconFor(entry.type)} tone="sky" />}
+          leading={<IconBadge name={activityIcon(entry.type)} tone="sky" />}
         />
       ))}
     </ListCard>

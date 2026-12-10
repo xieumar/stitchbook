@@ -165,3 +165,19 @@ export function recentlyUpdatedRecords(
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, limit);
 }
+
+/**
+ * The latest activity across the business, newest first. Entries about a client that
+ * no longer exists are skipped; entries not tied to a client (e.g. templates) are kept.
+ */
+export function recentActivity(
+  entries: readonly ActivityEntry[],
+  clients: readonly ClientRecord[],
+  limit = RECENT_LIMIT,
+): ActivityEntry[] {
+  const known = new Set(clients.map((client) => client.id));
+  return entries
+    .filter((entry) => !entry.clientId || known.has(entry.clientId))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, limit);
+}
